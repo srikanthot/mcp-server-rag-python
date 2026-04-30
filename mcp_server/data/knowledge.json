@@ -1,0 +1,12 @@
+[
+  {"id": "kb-001", "title": "RAG grounding policy", "source": "handbook/rag.md",
+   "text": "All generated answers must be grounded in retrieved sources. If retrieval confidence is below threshold, the assistant abstains and asks the user to rephrase rather than guessing."},
+  {"id": "kb-002", "title": "Hybrid search overview", "source": "handbook/search.md",
+   "text": "Hybrid search combines BM25 keyword matching with dense vector similarity, then applies a semantic reranker. This improves recall on rare terms while keeping semantic relevance."},
+  {"id": "kb-003", "title": "Citation format", "source": "handbook/citations.md",
+   "text": "Citations are drawn only from retrieved chunks, never from model text. Each citation includes the document id, title, and page or section reference."},
+  {"id": "kb-004", "title": "Index refresh schedule", "source": "handbook/ops.md",
+   "text": "The search index is reconciled nightly: added, edited, and deleted documents are detected and the index self-heals to match the source corpus."},
+  {"id": "kb-005", "title": "Data privacy", "source": "handbook/privacy.md",
+   "text": "PII is detected and redacted at ingestion and in logs. Access to documents is filtered by the requesting user's role-based permissions."}
+]
