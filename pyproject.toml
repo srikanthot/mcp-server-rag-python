@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Srikanth Onteru" }]
-dependencies = ["mcp>=1.12", "requests>=2.31"]
+dependencies = ["mcp>=1.12,<2", "requests>=2.31"]
 
 [project.optional-dependencies]
 azure = ["azure-search-documents>=11.6", "azure-identity>=1.17"]
