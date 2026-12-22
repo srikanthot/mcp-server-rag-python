@@ -1,33 +1,51 @@
-# Using the MANGOS MCP Server
+# Using the MCP server
 
-## Run locally
+## stdio (desktop assistants and IDE agents)
+
 ```bash
-pip install -r requirements.txt
-python -m mcp_server.server
+pip install -e .
+python -m mcp_server            # waits for an MCP host on stdin/stdout
 ```
 
-## Register in Claude Desktop
-Add to `claude_desktop_config.json`:
+Register it with your MCP host. For VS Code (`.vscode/mcp.json`):
+
 ```json
 {
-  "mcpServers": {
-    "mangos-rag": {
+  "servers": {
+    "manuals-rag": {
+      "type": "stdio",
       "command": "python",
-      "args": ["-m", "mcp_server.server"],
-      "cwd": "/absolute/path/to/this/repo"
+      "args": ["-m", "mcp_server"],
+      "cwd": "${workspaceFolder}"
     }
   }
 }
 ```
-Restart Claude Desktop; the tools `search_knowledge_base` and `get_document`
-become available to the model.
+
+Other hosts use the same command and arguments in their own configuration file.
+
+## Streamable HTTP (shared or remote use)
+
+```bash
+export MCP_AUTH_TOKEN=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
+python -m mcp_server --transport http --port 8765     # endpoint: http://localhost:8765/mcp
+```
+
+Clients must send `Authorization: Bearer $MCP_AUTH_TOKEN`; requests without it get `401`.
+
+## Inspect it
+
+```bash
+npx @modelcontextprotocol/inspector python -m mcp_server
+```
 
 ## Tools
-| Tool | Args | Returns |
-|---|---|---|
-| `search_knowledge_base` | `query: str, top_k: int=3` | ranked passages with citations + score |
-| `get_document` | `doc_id: str` | full document text + metadata |
 
-## Production
-Swap `mcp_server/retrieval.Retriever` for an Azure AI Search / OpenSearch client.
-The tool signatures don't change — only the backend.
+| Tool | Arguments | Returns |
+|---|---|---|
+| `search_knowledge_base` | `query`, `top_k=3`, `doc_id=None` | passages with source, score and snippet |
+| `get_document` | `passage_id` | full passage text and metadata |
+| `list_documents` | none | documents and passage counts |
+| `ask_manuals` | `question` | grounded answer, citations, safety notice, escalation flag (only when `RAG_API_URL` is set) |
+
+Resources: `kb://documents`, `kb://passages/{passage_id}`. Prompt: `cite_from_manuals(question)`.
